@@ -4,7 +4,7 @@ OpenLocker helps prevent casual viewing of selected websites in an enabled Chrom
 
 ## Authentication
 
-- A new `LAContext` performs biometric-only authentication for each request. Authentication reuse is zero; password and Apple Watch fallback policies are not used.
+- A new `LAContext` performs macOS owner authentication (`deviceOwnerAuthentication`) for each request: Touch ID when available, with the Mac's login password through the same system prompt. macOS may also offer a paired Apple Watch. OpenLocker receives only the result and never sees, stores, or compares the password. Authentication reuse is zero.
 - Failed, cancelled, timed-out, unavailable, or malformed native responses do not create a grant.
 - The host accepts only its compiled extension origin, caps messages at 16 KiB, validates request IDs and domain names, and keeps stdout exclusively for protocol messages.
 - Content scripts can request only a decision about their own top-level page. Mutating messages must originate from named extension pages. Native authentication is never forwarded from a content script.

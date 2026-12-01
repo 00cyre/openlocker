@@ -98,7 +98,7 @@ final class WindowShield {
         let tint = ShieldTint(frame: blur.bounds)
         tint.autoresizingMask = [.width, .height]
         blur.addSubview(tint)
-        let label = NSTextField(labelWithString: "🔒  \(target.name) is locked\nClick to unlock with Touch ID")
+        let label = NSTextField(labelWithString: "🔒  \(target.name) is locked\nClick to unlock with Touch ID or your password")
         label.alignment = .center
         label.maximumNumberOfLines = 2
         label.font = .systemFont(ofSize: 16, weight: .medium)

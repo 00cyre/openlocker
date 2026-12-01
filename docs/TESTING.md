@@ -34,7 +34,7 @@ These checks require an installed app, user-approved Accessibility, and a physic
 
 - [ ] Install the DMG into a fresh user account. No compiler or administrator password is required. The app appears in `~/Applications`, and Chrome setup loads the stable extension folder.
 - [ ] Launch the menu-bar app. Choose **Lock an app**, approve Accessibility, then select a disposable test app's window. It protects the whole app and covers its windows with blur panels.
-- [ ] Cancel Touch ID: the target stays covered and cannot receive mouse/scroll/keyboard input. A valid fingerprint removes the panels and returns focus. No password or Apple Watch fallback unlocks it.
+- [ ] Cancel Touch ID: the target stays covered and cannot receive mouse/scroll/keyboard input. A valid fingerprint removes the panels and returns focus. Choosing **Use Password…** and entering the Mac login password also unlocks it; a wrong password keeps it locked.
 - [ ] Switch to another app, hide the target, and minimize a target window separately. Each preserves its unlock. Use another app for five minutes and verify the target’s blur returns. Input in one protected app must keep that app unlocked while another unused protected app relocks. Return within five minutes to renew just that app; returning after expiry must not revive a grant. Leave all input idle for five minutes and verify all apps relock. Returning requires Touch ID. Test single-window and multi-window apps.
 - [ ] Reopen the app from the Dock, Spotlight, and Mission Control. Record any content flashes or stale thumbnails; these are limitations of event-driven overlays, not a guaranteed trusted display.
 - [ ] Switch to Finder or another app while Touch ID is pending. A late successful reply must not unlock the old target.

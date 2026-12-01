@@ -3,8 +3,8 @@ let helperAvailable = false;
 async function checkHelper() {
   const helper = await request('HELPER_STATUS');
   helperAvailable = helper.available === true;
-  $('#helper-status').textContent = helperAvailable ? 'Touch ID is ready' : 'Set up Touch ID';
-  $('#helper-description').textContent = helperAvailable ? 'Your fingerprint stays with macOS. OpenLocker only receives a yes or no.' : helper.message || 'Install the Mac helper to connect Chrome to Touch ID.';
+  $('#helper-status').textContent = helperAvailable ? 'Touch ID or Mac password is ready' : 'Set up the Mac helper';
+  $('#helper-description').textContent = helperAvailable ? 'Your fingerprint and password stay with macOS. OpenLocker only receives a yes or no.' : helper.message || 'Install the Mac helper to connect Chrome to Touch ID and your Mac password.';
   $('#setup').hidden = helperAvailable;
 }
 async function render() {
@@ -37,7 +37,7 @@ $('#add-form').addEventListener('submit', event => {
     await request('LOCK_DOMAIN', { domain: $('#new-domain').value });
     $('#new-domain').value = '';
     await render();
-    notice('Site locked. Touch ID will let you back in.');
+    notice('Site locked. Touch ID or your Mac password will let you back in.');
   });
 });
 Promise.all([checkHelper(), render()]).catch(error => notice(error.message, true));

@@ -288,10 +288,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             accessibilitySetup.show { [weak self] in self?.pickApp() }
             return
         }
-        let context = LAContext()
-        var biometricError: NSError?
-        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &biometricError), context.biometryType == .touchID else {
-            alert("Touch ID isn't ready", "Enroll a fingerprint or unlock your Mac, then try again before protecting an app."); return
+        var authenticationError: NSError?
+        guard UnlockAuthentication.context().canEvaluatePolicy(UnlockAuthentication.policy, error: &authenticationError) else {
+            alert("Unlocking isn't ready", "Set a login password for your Mac, then try again before protecting an app."); return
         }
         dismissGate()
         // Let the menu close before putting up the click selector.
@@ -432,7 +431,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         }
     }
     @objc private func welcome() {
-        alert("Your apps. Your fingerprint.", "Click OpenLocker's menu-bar icon → Lock an app, then click any window to protect its whole app. Each app stays unlocked while you use it and relocks after 5 minutes without use. Using another app does not restart its timer.\n\nAccessibility and enrolled Touch ID are required. OpenLocker must stay running; enable Start at login if you want it after a restart. This is a convenience lock: macOS may briefly reveal windows before the blur appears, and stopping OpenLocker bypasses it.\n\nVersion 0.1.13 · Local only · No accounts")
+        alert("Your apps. Your fingerprint.", "Click OpenLocker's menu-bar icon → Lock an app, then click any window to protect its whole app. Each app stays unlocked while you use it and relocks after 5 minutes without use. Using another app does not restart its timer.\n\nAccessibility is required. Unlock with Touch ID or your Mac password. OpenLocker must stay running; enable Start at login if you want it after a restart. This is a convenience lock: macOS may briefly reveal windows before the blur appears, and stopping OpenLocker bypasses it.\n\nVersion 0.1.13 · Local only · No accounts")
     }
     private func alert(_ title: String, _ message: String) {
         let alert = NSAlert(); alert.messageText = title; alert.informativeText = message
@@ -462,8 +461,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         stack.addArrangedSubview(icon)
         let title: String, detail: String, buttonTitle: String
         switch requested {
-        case .unlock(let app): title = "\(app.name) is locked."; detail = "A quick touch, and you're back in.\nRelocks after 5 minutes without using this app."; buttonTitle = "Unlock with Touch ID"
-        case .remove(let app): title = "Stop protecting \(app.name)?"; detail = "Confirm with your fingerprint to remove this app from OpenLocker."; buttonTitle = "Remove with Touch ID"
+        case .unlock(let app): title = "\(app.name) is locked."; detail = "Use Touch ID or your Mac password.\nRelocks after 5 minutes without using this app."; buttonTitle = "Unlock with Touch ID"
+        case .remove(let app): title = "Stop protecting \(app.name)?"; detail = "Confirm with Touch ID or your Mac password to remove this app from OpenLocker."; buttonTitle = "Remove with Touch ID"
         case .update: title = "Update OpenLocker?"; detail = "Updates the Mac app and Chrome extension files.\nYour apps stay open. Reload the extension in Chrome afterward."; buttonTitle = "Update with Touch ID"
         case .quit: title = "Quit OpenLocker?"; detail = "Your apps won't be protected while OpenLocker is closed."; buttonTitle = "Quit with Touch ID"
         }
@@ -504,25 +503,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             accessibilitySetup.show { [weak self] in self?.showGate(requested) }
             return
         }
-        let context = LAContext()
-        context.localizedFallbackTitle = ""; context.localizedCancelTitle = "Keep locked"
-        context.touchIDAuthenticationAllowableReuseDuration = 0
+        // Touch ID, or the Mac's login password through the same system prompt.
+        let context = UnlockAuthentication.context()
         var error: NSError?
-        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error), context.biometryType == .touchID else {
-            messageLabel?.stringValue = "Touch ID is unavailable. Enroll a fingerprint or unlock your Mac, then try again."; return
+        guard context.canEvaluatePolicy(UnlockAuthentication.policy, error: &error) else {
+            messageLabel?.stringValue = "Unlocking is unavailable. Set a login password for your Mac, then try again."; return
         }
         let ticket = policy.ticket(for: requested.app?.bundleID)
-        authentication = context; unlockButton?.isEnabled = false; messageLabel?.stringValue = "Waiting for your fingerprint…"
+        authentication = context; unlockButton?.isEnabled = false; messageLabel?.stringValue = "Waiting for Touch ID or your password…"
         let reason: String
         switch requested { case .unlock(let app): reason = "unlock \(app.name)"; case .remove(let app): reason = "stop protecting \(app.name)"; case .quit: reason = "quit OpenLocker"; case .update: reason = "update and relaunch OpenLocker" }
-        context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason) { [weak self] success, _ in
+        context.evaluatePolicy(UnlockAuthentication.policy, localizedReason: reason) { [weak self] success, _ in
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.refreshActivity()
                 guard self.authentication === context, self.action == requested else { return }
                 self.authentication = nil; self.unlockButton?.isEnabled = true
                 guard success, self.policy.accepts(ticket) else {
-                    self.messageLabel?.stringValue = success ? "The app state changed. Try again." : "Not unlocked. Try Touch ID again when you're ready."; return
+                    self.messageLabel?.stringValue = success ? "The app state changed. Try again." : "Not unlocked. Try Touch ID or your password when you're ready."; return
                 }
                 self.finish(requested, ticket: ticket)
             }
@@ -530,7 +528,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         DispatchQueue.main.asyncAfter(deadline: .now() + 60) { [weak self, weak context] in
             guard let self, let context, self.authentication === context else { return }
             context.invalidate(); self.authentication = nil; self.unlockButton?.isEnabled = true
-            self.messageLabel?.stringValue = "Touch ID timed out. Your apps are still locked."
+            self.messageLabel?.stringValue = "Authentication timed out. Your apps are still locked."
         }
     }
     private func finish(_ requested: GateAction, ticket: AuthenticationTicket) {

@@ -57,7 +57,7 @@ The menu-bar app persists a list of bundle IDs, names, and bundle paths. Window 
 
 ## Chrome flow
 
-Persistent `declarativeNetRequest` rules redirect protected top-level network requests to a local lock page and block matching subresources. The service worker accepts protection changes and authentication requests only from named extension pages and sends a fresh request ID to the allowlisted native host. Content scripts can check their page's authorization and report activity to renew an existing grant; they cannot create one. Swift uses `deviceOwnerAuthenticationWithBiometrics`, with fallback hidden and reuse disabled.
+Persistent `declarativeNetRequest` rules redirect protected top-level network requests to a local lock page and block matching subresources. The service worker accepts protection changes and authentication requests only from named extension pages and sends a fresh request ID to the allowlisted native host. Content scripts can check their page's authorization and report activity to renew an existing grant; they cannot create one. Swift uses `deviceOwnerAuthentication` through `shared/UnlockAuthentication.swift`: Touch ID first, the Mac login password as the system fallback, and reuse disabled.
 
 After a matching successful response, the worker checks that the tab and lock generation have not changed. A session allowance covers the authenticated domain across tabs and windows in the Chrome profile. Returning before expiry preserves and renews it. Five minutes without using that domain, restarting Chrome, locking the screen, or an explicit lock revoke access. A document-start guard and navigation checks add coverage for cached pages.
 
