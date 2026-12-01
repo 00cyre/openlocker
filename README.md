@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Chrome-120%2B-334b35" alt="Chrome 120 or later">
 </p>
 
-**OpenLocker puts your Mac apps and Chrome websites behind Touch ID.** Pick what you want to keep private, then use your fingerprint to get back in. No account. No cloud. No password to remember.
+**OpenLocker puts your Mac apps and Chrome websites behind Touch ID.** Pick what you want to keep private, then use your fingerprint or your Mac's login password to get back in. No account. No cloud. No password to remember.
 
 | On your Mac | In Chrome |
 | :--- | :--- |
@@ -43,7 +43,7 @@
 
 ## Get started
 
-**macOS 13+ · enrolled Touch ID · Apple Silicon or Intel**<br>
+**macOS 13+ · Touch ID or your Mac login password · Apple Silicon or Intel**<br>
 Chrome 120+ is needed only for website locking.
 
 1. **[Download OpenLocker](https://github.com/00cyre/openlocker/releases/download/v0.1.13/OpenLocker-0.1.13-macOS.dmg)**, open the disk, and launch **Install OpenLocker**.
@@ -77,7 +77,7 @@ Updates preserve your protected websites and app list. The extension keeps a loc
 
 ## Quietly local
 
-- **Your fingerprint stays with macOS.** OpenLocker receives only the authentication result. No password or Apple Watch fallback.
+- **Your fingerprint and password stay with macOS.** OpenLocker receives only the authentication result. Choose **Use Password…** in the prompt to unlock with your Mac login password instead of Touch ID.
 - **Your choices stay on your Mac.** Protected apps and domains are stored locally. No telemetry, accounts, or subscriptions. Update checks fetch public GitHub release information; installation requires your action.
 - **No destructive locking.** Mac apps stay in place behind input-blocking blur panels. Chrome locking replaces the open page, so save browser drafts first.
 - **You're in control.** Lock everything immediately from either menu. Mac app locking runs while the menu-bar app is open; **Start at login** is optional.

@@ -4,7 +4,7 @@
 
 [Download the macOS installer](https://github.com/00cyre/openlocker/releases/download/v0.1.13/OpenLocker-0.1.13-macOS.dmg), open the disk image, and open **Install OpenLocker.app**. Click **Install OpenLocker**.
 
-The universal installer contains Apple Silicon and Intel binaries. You need macOS 13+ and an enrolled Touch ID fingerprint; no compiler, Node, Terminal, or admin password is needed for the downloaded build.
+The universal installer contains Apple Silicon and Intel binaries. You need macOS 13+ and a Mac login password; Touch ID is used when available, but isn't required; no compiler, Node, Terminal, or admin password is needed for the downloaded build.
 
 ### macOS blocked the installer
 
@@ -66,7 +66,7 @@ Both clients verify the signed disk image before mounting it and verify the encl
 
 - **Accessibility enabled but OpenLocker still asks:** choose **Already enabled? Repair approval** in OpenLocker's setup window (or **Repair approval & open Settings** after an update). This clears only OpenLocker's stale permission; enable it again in Settings. If it is missing from the list, use **+** to add `~/Applications/OpenLocker.app`. The setup window detects access and continues automatically. If macOS refuses the reset, the app shows the manual remove/re-add steps and reveals the exact app in Finder. Approval must still come from you.
 - **An app is briefly visible or not fully covered:** app locking reacts to macOS events; it cannot block launches or guarantee that every window is covered in every OS transition. Do not rely on it for sensitive material on an untrusted Mac.
-- **Touch ID unavailable:** enroll a fingerprint, open your MacBook lid, or use an eligible Touch ID keyboard. After biometric lockout or a restart, unlock macOS with your password first. OpenLocker itself never falls back to a password.
+- **Touch ID unavailable:** choose **Use Password…** in the prompt and enter your Mac login password, or enroll a fingerprint, open your MacBook lid, or use an eligible Touch ID keyboard. macOS checks the password; OpenLocker never sees it.
 - **Chrome helper not found:** choose **Install Chrome extension…** in the Mac menu (or run the installer again), then use **Check again** in extension settings. Confirm the extension ID is `hnbakoefkkiblpegjcefcilkdplphmbg`.
 - **A Chrome page stays covered:** restore/reload the extension and refresh. If uninstalling, refresh any previously covered tabs after removal.
 

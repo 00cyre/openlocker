@@ -23,14 +23,12 @@ func readExactly(_ size: Int) -> Data? {
 }
 
 func message(for error: Error?) -> String {
-    guard let error = error as? LAError else { return "Touch ID could not complete. Please try again." }
+    guard let error = error as? LAError else { return "Authentication could not complete. Please try again." }
     switch error.code {
     case .userCancel, .appCancel, .systemCancel: return "Cancelled. Your site is still locked."
-    case .biometryLockout: return "Touch ID is temporarily locked. Unlock your Mac with its password, then try Touch ID again."
-    case .biometryNotEnrolled: return "Add a fingerprint in System Settings → Touch ID & Password."
-    case .biometryNotAvailable: return "Touch ID is unavailable. Use a Mac with Touch ID and open its lid."
-    case .authenticationFailed: return "Fingerprint not recognized. Your site is still locked."
-    default: return "Touch ID could not complete. Please try again."
+    case .passcodeNotSet: return "Set a login password for your Mac in System Settings → Users & Groups."
+    case .authenticationFailed: return "Not recognized. Your site is still locked."
+    default: return "Authentication could not complete. Please try again."
     }
 }
 
@@ -43,12 +41,10 @@ guard size > 0, size <= 16_384, let data = readExactly(Int(size)),
       let id = request["id"] as? String, UUID(uuidString: id) != nil,
       let operation = request["operation"] as? String else { exit(1) }
 
-let context = LAContext()
-context.localizedFallbackTitle = ""
-context.localizedCancelTitle = "Keep locked"
-context.touchIDAuthenticationAllowableReuseDuration = 0
+// Touch ID, or the Mac's login password through the same system prompt.
+let context = UnlockAuthentication.context()
 var error: NSError?
-let available = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) && context.biometryType == .touchID
+let available = context.canEvaluatePolicy(UnlockAuthentication.policy, error: &error)
 
 if operation == "status" {
     let home = FileManager.default.homeDirectoryForCurrentUser
@@ -57,7 +53,7 @@ if operation == "status" {
     let installation = ExtensionInstallation.read(home: home)
     var response: [String: Any] = ["id": id, "available": available, "version": "0.1.13", "supportsUpdates": true,
         "extensionManaged": installation != nil, "runningExtensionManaged": runningManaged,
-        "message": available ? "Touch ID is ready." : message(for: error)]
+        "message": available ? "Touch ID or your Mac password is ready." : message(for: error)]
     if let installation { response["installedExtensionVersion"] = installation.installed.text }
     reply(response)
 }
@@ -87,8 +83,8 @@ guard available else { reply(["id": id, "success": false, "message": message(for
 
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
-// Do not activate a separate app/window: the system owns the Touch ID sheet.
-context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics,
+// Do not activate a separate app/window: the system owns the authentication sheet.
+context.evaluatePolicy(UnlockAuthentication.policy,
                        localizedReason: "access \(domain) in OpenLocker") { success, authError in
     DispatchQueue.main.async {
         reply(["id": id, "success": success, "message": success ? "Unlocked." : message(for: authError)])
@@ -96,6 +92,6 @@ context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics,
 }
 DispatchQueue.main.asyncAfter(deadline: .now() + 60) {
     context.invalidate()
-    reply(["id": id, "success": false, "message": "Touch ID timed out. Your site is still locked."])
+    reply(["id": id, "success": false, "message": "Authentication timed out. Your site is still locked."])
 }
 app.run()
